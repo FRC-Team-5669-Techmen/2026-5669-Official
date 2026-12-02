@@ -44,9 +44,15 @@ public class Goober extends SubsystemBase {
     // Saved on the roboRIO under this name (Elastic shows it under "Preferences").
     private static final String kEndPreferenceKey = "Turret End Position (rot)";
     // Far end in motor rotations from HOME. 0 = not set: no far-end limit, auto-aim off.
-    private double endPosition = Preferences.getDouble(kEndPreferenceKey, 0.0) > 0.0
+    // Saved values outside [kMinEndPosition, kEndPosition + 4] are ignored (audit Dec 2): a typo
+    // would move the far soft limit past the wires and rescale every turret angle.
+    private double endPosition = validEnd(Preferences.getDouble(kEndPreferenceKey, 0.0))
         ? Preferences.getDouble(kEndPreferenceKey, 0.0)
         : Turret.kEndPosition;
+
+    static boolean validEnd(double rot) {
+        return rot >= Turret.kMinEndPosition && rot <= Turret.kEndPosition + 4.0;
+    }
 
     // ---- TURRET LOCKED (Oct 31, Beach Blitz: ring bearing failed, the turret can't turn) ----
     // Saved switch, ON by default. While locked the motor is NEVER driven (brake), the turret reads

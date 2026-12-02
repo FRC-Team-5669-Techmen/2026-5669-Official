@@ -130,7 +130,7 @@ public class Agitator extends SubsystemBase {
     public void periodic() {
         double now = Timer.getFPGATimestamp();
         double rpm = shooter.getCurrentRpm();
-        shots.update(now, rpm);
+        shots.update(now, rpm, Math.abs(shooter.targetRpm()));
 
         boolean on = savedSwitch(kEnabledKey, true);
         double lift = savedNumber(kLiftKey, Agitation.kPumpLift, 0.3, 4.0);

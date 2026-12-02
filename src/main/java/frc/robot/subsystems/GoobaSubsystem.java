@@ -113,7 +113,9 @@ public class GoobaSubsystem extends SubsystemBase {
     /** Soft-limit top in rotations: the saved one, else Constants.Gooba.kTopPosition. */
     public static double top() {
         double t = edu.wpi.first.wpilibj.Preferences.getDouble(kTopKey, -1);
-        return t > 1.0 ? t : Gooba.kTopPosition;
+        // A mistyped Preferences value (79 instead of 7.9) would become the soft limit and drive
+        // the hood into its hard stop (audit Dec 2): anything past the measured top + 0.3 is ignored.
+        return (t > 1.0 && t <= Gooba.kTopPosition + 0.3) ? t : Gooba.kTopPosition;
     }
 
     /** "Set Hood Top (hood at top)": saves the current spot (minus a hair) and turns the limits back on. */

@@ -561,7 +561,8 @@ public class RobotContainer {
             else { vacuumCommand.cancel(); CommandScheduler.getInstance().schedule(dumpCommand); }
         }).withName("Operator L3: dump toggle"));
         // Y (manual hood) means "I'm taking over": vacuum mode turns off. RB does too (below).
-        tele(operatorController.y()).and(expert).onTrue(Commands.runOnce(() -> { vacuumCommand.cancel(); dumpCommand.cancel(); }));
+        // Not while tuning (audit Dec 2): there Y records a shot point and must not end vacuum or dump.
+        tele(operatorController.y()).and(expert).and(notTuning).onTrue(Commands.runOnce(() -> { vacuumCommand.cancel(); dumpCommand.cancel(); }));
 
         // SHOT TARGET MODE (Start, press): AUTO -> SCORE only -> PASS only -> AUTO. Dashboard
         // "Shot Target" shows it. AUTO = score inside our alliance zone, pass from past it.

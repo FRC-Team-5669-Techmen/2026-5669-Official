@@ -96,9 +96,10 @@ public final class ShotTable {
         }
     }
 
-    public double rpm(double distance) { return rpmMap.get(distance); }
-    public double hood(double distance) { return hoodMap.get(distance); }
-    public double timeOfFlight(double distance) { return tofMap.get(distance); }
+    // An empty table answers NaN instead of throwing a NullPointerException (audit Dec 2).
+    public double rpm(double distance) { return points.isEmpty() ? Double.NaN : rpmMap.get(distance); }
+    public double hood(double distance) { return points.isEmpty() ? Double.NaN : hoodMap.get(distance); }
+    public double timeOfFlight(double distance) { return points.isEmpty() ? Double.NaN : tofMap.get(distance); }
 
     public Map<Double, Point> points() { return java.util.Collections.unmodifiableMap(points); }
 

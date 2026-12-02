@@ -67,19 +67,24 @@ public class IntakeRollerSubsystem extends SubsystemBase {
     }
 
     public void stop() {
-        if (motor != null && online()) {
+        // Always send neutral, even while Talon 22 looks off the bus (audit Dec 2): Phoenix keeps
+        // re-sending the LAST request, so a roller left at 12 V would start again by itself the
+        // moment the flaky Talon reconnects. stopMotor() costs nothing when the device is gone.
+        if (motor != null) {
             motor.stopMotor();
         }
     }
 
     /** Driver Right Trigger: hold to spin, release to stop. Does nothing while disabled. */
     public Command runCommand() {
-        return startEnd(this::run, this::stop);
+        // runEnd, not startEnd (audit Dec 2): re-sends every loop, so a Talon 22 that was off the
+        // bus when the trigger was pressed still spins once it answers.
+        return runEnd(this::run, this::stop);
     }
 
     /** Driver Left Trigger: hold to spin backwards (balls out), release to stop. */
     public Command reverseCommand() {
-        return startEnd(() -> setVolts(IntakeRoller.kReverseVolts), this::stop);
+        return runEnd(() -> setVolts(IntakeRoller.kReverseVolts), this::stop);
     }
 
     @Override

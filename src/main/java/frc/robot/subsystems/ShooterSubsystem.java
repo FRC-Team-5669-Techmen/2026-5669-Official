@@ -217,7 +217,7 @@ public class ShooterSubsystem extends SubsystemBase {
         rpm = MathUtil.clamp(rpm, -Constants.Shooter.kMaxRPM, Constants.Shooter.kMaxRPM);
         m_targetRpm = rpm;
         m_rampedSetpointRpm = getCurrentRpm(); // sync the ramp tracker to reality
-        leader.setControl(m_velocityRequest.withVelocity(rpm / 60.0));
+        leader.setControl(m_velocityRequest.withVelocity(rpm / 60.0).withFeedForward(0));
         follower.stopMotor();
     }
 
@@ -226,7 +226,7 @@ public class ShooterSubsystem extends SubsystemBase {
         rpm = MathUtil.clamp(rpm, -Constants.Shooter.kMaxRPM, Constants.Shooter.kMaxRPM);
         m_targetRpm = rpm;
         m_rampedSetpointRpm = getCurrentRpm(); // sync the ramp tracker to reality
-        follower.setControl(m_velocityRequest.withVelocity(rpm / 60.0));
+        follower.setControl(m_velocityRequest.withVelocity(rpm / 60.0).withFeedForward(0));
         leader.stopMotor();
     }
 

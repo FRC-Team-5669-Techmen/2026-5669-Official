@@ -12,6 +12,7 @@ public class ShotDetector {
     private final double drop, rearm, maxDipSeconds, minRpm;
     private double peak = 0, launch = 0, dipStart = 0;
     private boolean inDip = false;
+    private double cap = Double.POSITIVE_INFINITY; // set only during update(now, rpm, target)
     private int shots = 0;
     private double lastShotTime = Double.NEGATIVE_INFINITY;
 
@@ -20,6 +21,19 @@ public class ShotDetector {
         this.rearm = rearmRpm;
         this.maxDipSeconds = maxDipSeconds;
         this.minRpm = minRpm;
+    }
+
+    /**
+     * Same, but never lets the peak sit above the shooter's TARGET (audit Dec 2): when the target
+     * drops (auto-aim driving from 2.5 m to 3.1 m, or a spin-down), the wheel slowing to its new
+     * speed is not a ball. Without the cap, a 4000 to 3000 RPM target change counted balls.
+     */
+    public boolean update(double now, double rpm, double targetRpm) {
+        cap = targetRpm > minRpm ? targetRpm + drop * 0.5 : Double.POSITIVE_INFINITY;
+        if (peak > cap) peak = cap;
+        boolean shot = update(now, rpm);
+        cap = Double.POSITIVE_INFINITY;
+        return shot;
     }
 
     /** Call every loop. Returns true on the loop a new ball is detected. */
@@ -32,11 +46,11 @@ public class ShotDetector {
         if (inDip) {
             if (rpm >= launch - rearm || now - dipStart > maxDipSeconds) {
                 inDip = false;
-                peak = rpm;          // start the next peak from here
+                peak = Math.min(rpm, cap); // start the next peak from here
             }
             return false;
         }
-        if (rpm > peak) peak = rpm;  // spinning up or holding: follow it
+        if (rpm > peak) peak = Math.min(rpm, cap);  // spinning up or holding: follow it
         if (rpm < peak - drop) {
             inDip = true;
             launch = peak;
